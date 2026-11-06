@@ -151,13 +151,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties",
+              "raw": "{{baseUrl}}/api/v1/party/parties",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties"
               ]
             },
@@ -205,13 +206,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties",
+              "raw": "{{baseUrl}}/api/v1/party/parties",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties"
               ]
             },
@@ -251,13 +253,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties?limit=10&offset=0",
+              "raw": "{{baseUrl}}/api/v1/party/parties?limit=10&offset=0",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties?limit=10&offset=0"
               ]
             },
@@ -288,13 +291,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}"
               ]
@@ -331,13 +335,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}"
               ]
@@ -383,13 +388,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/status",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "status"
@@ -431,13 +437,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/360",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/360",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "360"
@@ -470,13 +477,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}"
               ]
@@ -514,13 +522,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/organizations",
+              "raw": "{{baseUrl}}/api/v1/party/organizations",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "organizations"
               ]
             },
@@ -560,13 +569,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/organizations/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/organizations/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "organizations",
                 "{{party_id}}"
               ]
@@ -603,13 +613,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/organizations/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/organizations/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "organizations",
                 "{{party_id}}"
               ]
@@ -660,13 +671,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/individuals",
+              "raw": "{{baseUrl}}/api/v1/party/individuals",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "individuals"
               ]
             },
@@ -706,13 +718,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/individuals/{{indiv_party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/individuals/{{indiv_party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "individuals",
                 "{{indiv_party_id}}"
               ]
@@ -745,13 +758,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/individuals/{{indiv_party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/individuals/{{indiv_party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "individuals",
                 "{{indiv_party_id}}"
               ]
@@ -802,13 +816,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/composite",
+              "raw": "{{baseUrl}}/api/v1/party/customers/composite",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "composite"
               ]
@@ -860,13 +875,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers",
+              "raw": "{{baseUrl}}/api/v1/party/customers",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers"
               ]
             },
@@ -902,13 +918,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers?limit=10&offset=0",
+              "raw": "{{baseUrl}}/api/v1/party/customers?limit=10&offset=0",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers?limit=10&offset=0"
               ]
             },
@@ -935,13 +952,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{customer_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/customers/{{customer_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "{{customer_id}}"
               ]
@@ -973,13 +991,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/party/{{party_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/customers/party/{{party_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "party",
                 "{{party_id}}"
@@ -1013,13 +1032,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{customer_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/customers/{{customer_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "{{customer_id}}"
               ]
@@ -1065,13 +1085,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{customer_id}}/user-accounts",
+              "raw": "{{baseUrl}}/api/v1/party/customers/{{customer_id}}/user-accounts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "{{customer_id}}",
                 "user-accounts"
@@ -1113,13 +1134,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{customer_id}}/user-accounts",
+              "raw": "{{baseUrl}}/api/v1/party/customers/{{customer_id}}/user-accounts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "{{customer_id}}",
                 "user-accounts"
@@ -1153,13 +1175,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/user-accounts/{{customer_account_id}}/status",
+              "raw": "{{baseUrl}}/api/v1/party/customers/user-accounts/{{customer_account_id}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "customers",
                 "user-accounts",
                 "{{customer_account_id}}",
@@ -1212,13 +1235,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers/composite",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers/composite",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers",
                 "composite"
               ]
@@ -1262,13 +1286,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers?limit=10&offset=0",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers?limit=10&offset=0",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers?limit=10&offset=0"
               ]
             },
@@ -1295,13 +1320,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers/{{supplier_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers/{{supplier_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers",
                 "{{supplier_id}}"
               ]
@@ -1334,13 +1360,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers/{{supplier_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers/{{supplier_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers",
                 "{{supplier_id}}"
               ]
@@ -1386,13 +1413,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers/{{supplier_id}}/user-accounts",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers/{{supplier_id}}/user-accounts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers",
                 "{{supplier_id}}",
                 "user-accounts"
@@ -1434,13 +1462,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/suppliers/{{supplier_id}}/user-accounts",
+              "raw": "{{baseUrl}}/api/v1/party/suppliers/{{supplier_id}}/user-accounts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "suppliers",
                 "{{supplier_id}}",
                 "user-accounts"
@@ -1479,13 +1508,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/addresses",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/addresses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "addresses"
@@ -1527,13 +1557,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/addresses",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/addresses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "addresses"
@@ -1566,13 +1597,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/addresses/{{address_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/addresses/{{address_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "addresses",
                 "{{address_id}}"
               ]
@@ -1605,13 +1637,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/addresses/{{address_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/addresses/{{address_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "addresses",
                 "{{address_id}}"
               ]
@@ -1652,13 +1685,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/addresses/{{address_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/addresses/{{address_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "addresses",
                 "{{address_id}}"
               ]
@@ -1696,13 +1730,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/contacts",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/contacts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "contacts"
@@ -1744,13 +1779,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/contacts",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/contacts",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "contacts"
@@ -1779,13 +1815,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contacts/{{contact_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contacts/{{contact_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contacts",
                 "{{contact_id}}"
               ]
@@ -1818,13 +1855,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contacts/{{contact_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contacts/{{contact_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contacts",
                 "{{contact_id}}"
               ]
@@ -1865,13 +1903,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contacts/{{contact_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contacts/{{contact_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contacts",
                 "{{contact_id}}"
               ]
@@ -1904,13 +1943,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/contact-persons",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/contact-persons",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "contact-persons"
@@ -1952,13 +1992,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/contact-persons",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/contact-persons",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "contact-persons"
@@ -1987,13 +2028,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contact-persons/{{person_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contact-persons/{{person_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contact-persons",
                 "{{person_id}}"
               ]
@@ -2026,13 +2068,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contact-persons/{{person_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contact-persons/{{person_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contact-persons",
                 "{{person_id}}"
               ]
@@ -2073,13 +2116,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contact-persons/{{person_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/contact-persons/{{person_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "contact-persons",
                 "{{person_id}}"
               ]
@@ -2117,13 +2161,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/notes",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "notes"
@@ -2165,13 +2210,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/parties/{{party_id}}/notes",
+              "raw": "{{baseUrl}}/api/v1/party/parties/{{party_id}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "parties",
                 "{{party_id}}",
                 "notes"
@@ -2204,13 +2250,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notes/{{note_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/notes/{{note_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "notes",
                 "{{note_id}}"
               ]
@@ -2238,13 +2285,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notes/{{note_id}}",
+              "raw": "{{baseUrl}}/api/v1/party/notes/{{note_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "party",
                 "notes",
                 "{{note_id}}"
               ]

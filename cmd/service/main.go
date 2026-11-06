@@ -129,7 +129,7 @@ func main() {
 	api.SetupMiddlewares(app)
 
 	// Register Categorized API Routes
-	api.RegisterRoutes(app, api.Handlers{
+	api.RegisterRoutes(app, pool, api.Handlers{
 		Party:        partyHandler,
 		Organization: organizationHandler,
 		Individual:   individualHandler,

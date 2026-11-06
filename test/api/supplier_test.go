@@ -17,7 +17,7 @@ func TestSupplierEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"ORGANIZATION","display_name":"Apex Components"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil || resp.StatusCode != http.StatusCreated {
@@ -32,7 +32,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"party_id": "` + party.ID + `",
 			"supplier_code": "   "
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -50,7 +50,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"supplier_code": "SUPP-001",
 			"supplier_rating": 6.5
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -68,7 +68,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"supplier_code": "SUPP-001",
 			"currency_code": "USDD"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -91,7 +91,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"payment_terms_days": 60,
 			"payment_method": "WIRE"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -118,7 +118,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"party_id": "` + party.ID + `",
 			"supplier_code": "SUPP-001"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers", bytes.NewReader(dupBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers", bytes.NewReader(dupBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -131,7 +131,7 @@ func TestSupplierEndpoints(t *testing.T) {
 
 	// 7. Get Supplier by ID - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/suppliers/"+supplier.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/suppliers/"+supplier.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -149,7 +149,7 @@ func TestSupplierEndpoints(t *testing.T) {
 
 	// 8. Get Supplier by Party ID - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/suppliers/party/"+party.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/suppliers/party/"+party.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -167,7 +167,7 @@ func TestSupplierEndpoints(t *testing.T) {
 
 	// 9. List Suppliers - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/suppliers?limit=10&offset=0", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/suppliers?limit=10&offset=0", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -190,7 +190,7 @@ func TestSupplierEndpoints(t *testing.T) {
 			"supplier_rating": 4.95,
 			"payment_terms_days": 45
 		}`)
-		req := httptest.NewRequest(http.MethodPut, "/api/v1/suppliers/"+supplier.ID, bytes.NewReader(updateBody))
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/party/suppliers/"+supplier.ID, bytes.NewReader(updateBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -211,7 +211,7 @@ func TestSupplierEndpoints(t *testing.T) {
 	var account dto.SupplierUserAccountResponse
 	{
 		accBody := []byte(`{"user_id": "88888888-8888-8888-8888-888888888888"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/suppliers/"+supplier.ID+"/user-accounts", bytes.NewReader(accBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/suppliers/"+supplier.ID+"/user-accounts", bytes.NewReader(accBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -228,7 +228,7 @@ func TestSupplierEndpoints(t *testing.T) {
 
 	// 12. List Supplier User Accounts
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/suppliers/"+supplier.ID+"/user-accounts", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/suppliers/"+supplier.ID+"/user-accounts", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -247,7 +247,7 @@ func TestSupplierEndpoints(t *testing.T) {
 	// 13. Update Supplier User Account Status
 	{
 		statusBody := []byte(`{"is_active": false}`)
-		req := httptest.NewRequest(http.MethodPatch, "/api/v1/suppliers/user-accounts/"+account.ID+"/status", bytes.NewReader(statusBody))
+		req := httptest.NewRequest(http.MethodPatch, "/api/v1/party/suppliers/user-accounts/"+account.ID+"/status", bytes.NewReader(statusBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {

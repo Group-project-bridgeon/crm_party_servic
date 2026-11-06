@@ -27,9 +27,9 @@ crm_party_service/
 ├── cmd/service/main.go       # Composition root, DB pool, router execution, graceful shutdown
 ├── internal/
 │   ├── api/                  # Categorized API routing & HTTP middleware pipeline
-│   │   ├── router.go         # Central route registration
+│   │   ├── router.go         # Central route registration (/api/v1/party/...)
 │   │   ├── middleware.go     # Fiber middlewares (recover, requestid, slog, metrics, cors)
-│   │   ├── health_routes.go  # Health (/health) & Prometheus metrics (/metrics) endpoints
+│   │   ├── health_routes.go  # Operational endpoints (/health, /ready, /metrics)
 │   │   ├── party_routes.go   # Parties & 360 overview routes
 │   │   ├── customer_routes.go# Customers, composite onboarding, user accounts
 │   │   ├── supplier_routes.go# Suppliers, composite onboarding, vendor accounts
@@ -75,7 +75,7 @@ crm_party_service/
 ### 3. Running with Docker & Docker Compose
 
 #### Option A: Full Stack with Docker Compose (Recommended)
-Automatically initializes PostgreSQL with migrations and boots the Party service:
+Automatically initializes PostgreSQL with migrations and boots the Party service on port `8083`:
 ```bash
 # Build and start both PostgreSQL and CRM Party Service
 docker compose up --build -d
@@ -83,8 +83,8 @@ docker compose up --build -d
 # View live logs
 docker compose logs -f party-service
 
-# Check health status
-curl http://localhost:8080/health
+# Check health status (Docker container port 8083)
+curl http://localhost:8083/health
 
 # Stop stack
 docker compose down
@@ -95,20 +95,27 @@ docker compose down
 # Build image
 docker build -t crm-party-service:latest .
 
-# Run container (connecting to host or external Postgres)
-docker run -p 8080:8080 \
+# Run container (connecting to host or external Postgres, exposed on port 8083)
+docker run -p 8083:8083 \
   -e DATABASE_URL="postgres://postgres:postgres@host.docker.internal:5432/party?sslmode=disable" \
   -e ENV="production" \
   crm-party-service:latest
+
+# Check health status (Docker container port 8083)
+curl http://localhost:8083/health
 ```
 
-#### Option C: Local Development with Standalone Postgres
+#### Option C: Local Development with Standalone Postgres (Direct Host Go Execution)
+For direct local development without Docker, the Go application default port remains `8080`:
 ```bash
 # Start PostgreSQL database only
 make docker-db
 
-# Start party service locally
+# Start party service locally on host (listens on default Go port 8080)
 make run
+
+# Check health status on host
+curl http://localhost:8080/health
 ```
 
 ---
@@ -121,7 +128,7 @@ The service incorporates production-grade telemetry conforming to cloud-native m
 * **Production/Staging**: Emits structured JSON logs containing `timestamp`, `level`, `service`, `env`, `request_id`, `route`, `latency_ms`, and `ip`. Seamlessly ingestible by Grafana Loki, Datadog, AWS CloudWatch, or ELK.
 * **Development**: Colorized, human-readable text logs with source code file/line references.
 * **Correlation**: Injects `request_id` from Fiber's `requestid` middleware into every log entry for tracing across distributed services.
-* **Smart Noise Reduction**: High-frequency scrape requests (`/health`, `/metrics`) are logged at `DEBUG` level to prevent log pollution.
+* **Smart Noise Reduction**: High-frequency scrape requests (`/health`, `/ready`, `/metrics`) are logged at `DEBUG` level to prevent log pollution.
 
 ### 2. Prometheus Metrics (`/metrics`)
 Standard RED (Rate, Errors, Duration) metrics collected automatically:
@@ -129,6 +136,10 @@ Standard RED (Rate, Errors, Duration) metrics collected automatically:
 * `crm_party_service_http_request_duration_seconds`: High-resolution histogram tracking request latency percentiles (p50, p95, p99).
 * `crm_party_service_http_requests_in_flight`: Gauge tracking active concurrent HTTP connections.
 * **Go Runtime Telemetry**: Memory allocation (Heap, Stack, Sys), GC pause duration, and active goroutines.
+
+**Metrics Endpoint Access**:
+* **Docker Environment**: `http://localhost:8083/metrics` (Prometheus scrape target: `party-service:8083`)
+* **Direct Host Go Execution**: `http://localhost:8080/metrics`
 
 ### 3. Grafana Dashboard
 A pre-provisioned Grafana dashboard is included at `monitoring/grafana/dashboards/crm_party_service.json`:
@@ -153,97 +164,110 @@ make docker-monitoring
 
 ## 📡 API Reference
 
-### Health & Telemetry
+All business routes are organized under the unified `/api/v1/party` namespace, aligning with ERP Platform conventions (`/api/v1/catalog`, `/api/v1/inventory`, `/api/v1/purchasing`, `/api/v1/party`).
+
+Kong Gateway routes `/api/v1/party/...` traffic to `http://party-service:8083/api/v1/party/...` with `strip_path: false`.
+
+Operational endpoints (`/health`, `/ready`, `/metrics`) remain at the service root.
+
+### Health & Telemetry (Operational Endpoints)
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Service health status |
+| `GET` | `/health` | Service liveness status |
+| `GET` | `/ready` | Database readiness status |
 | `GET` | `/metrics` | Prometheus scrape endpoint (RED metrics & Go runtime) |
 
 ### 1. Parties
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/parties` | Create a new party (`ORGANIZATION` or `INDIVIDUAL`) |
-| `GET` | `/api/v1/parties` | List parties (query params: `limit`, `offset`, `party_type`, `is_active`, `search`) |
-| `GET` | `/api/v1/parties/:id` | Get party by ID |
-| `PUT` | `/api/v1/parties/:id` | Update party details |
-| `PATCH` | `/api/v1/parties/:id/status` | Activate or deactivate party |
-| `DELETE` | `/api/v1/parties/:id` | Deactivate party (soft delete) |
-| `GET` | `/api/v1/parties/:id/360` | **Party 360° View**: Unified response with profile, roles, addresses, and contacts |
+| `POST` | `/api/v1/party/parties` | Create a new party (`ORGANIZATION` or `INDIVIDUAL`) |
+| `GET` | `/api/v1/party/parties` | List parties (query params: `limit`, `offset`, `party_type`, `is_active`, `search`) |
+| `GET` | `/api/v1/party/parties/:id` | Get party by ID |
+| `PUT` | `/api/v1/party/parties/:id` | Update party details |
+| `PATCH` | `/api/v1/party/parties/:id/status` | Activate or deactivate party |
+| `DELETE` | `/api/v1/party/parties/:id` | Deactivate party (soft delete) |
+| `GET` | `/api/v1/party/parties/:id/360` | **Party 360° View**: Unified response with profile, roles, addresses, and contacts |
 
 ### 2. Organization Profiles
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/organizations` | Create organization profile for a party |
-| `GET` | `/api/v1/organizations/:party_id` | Get organization profile |
-| `PUT` | `/api/v1/organizations/:party_id` | Update organization profile |
+| `POST` | `/api/v1/party/organizations` | Create organization profile for a party |
+| `GET` | `/api/v1/party/organizations/:party_id` | Get organization profile |
+| `PUT` | `/api/v1/party/organizations/:party_id` | Update organization profile |
 
 ### 3. Individual Profiles
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/individuals` | Create individual profile for a party |
-| `GET` | `/api/v1/individuals/:party_id` | Get individual profile |
-| `PUT` | `/api/v1/individuals/:party_id` | Update individual profile |
+| `POST` | `/api/v1/party/individuals` | Create individual profile for a party |
+| `GET` | `/api/v1/party/individuals/:party_id` | Get individual profile |
+| `PUT` | `/api/v1/party/individuals/:party_id` | Update individual profile |
 
 ### 4. Customers
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/customers` | Register an existing party as a customer |
-| `POST` | `/api/v1/customers/composite` | **One-Shot Onboarding**: Create Party + Profile + Customer + Address atomically |
-| `GET` | `/api/v1/customers` | List customers (filters: `customer_group`, `credit_status`, `search`, pagination) |
-| `GET` | `/api/v1/customers/:id` | Get customer by customer ID |
-| `GET` | `/api/v1/customers/party/:party_id` | Get customer by party ID |
-| `PUT` | `/api/v1/customers/:id` | Update customer credit terms, status, and reps |
-| `POST` | `/api/v1/customers/:id/user-accounts` | Link an auth user to customer portal |
-| `GET` | `/api/v1/customers/:id/user-accounts` | List customer user portal accounts |
-| `PATCH` | `/api/v1/customers/user-accounts/:account_id/status` | Activate/deactivate user account |
+| `POST` | `/api/v1/party/customers` | Register an existing party as a customer |
+| `POST` | `/api/v1/party/customers/composite` | **One-Shot Onboarding**: Create Party + Profile + Customer + Address atomically |
+| `GET` | `/api/v1/party/customers` | List customers (filters: `customer_group`, `credit_status`, `search`, pagination) |
+| `GET` | `/api/v1/party/customers/:id` | Get customer by customer ID |
+| `GET` | `/api/v1/party/customers/party/:party_id` | Get customer by party ID |
+| `PUT` | `/api/v1/party/customers/:id` | Update customer credit terms, status, and reps |
+| `POST` | `/api/v1/party/customers/:id/user-accounts` | Link an auth user to customer portal |
+| `GET` | `/api/v1/party/customers/:id/user-accounts` | List customer user portal accounts |
+| `PATCH` | `/api/v1/party/customers/user-accounts/:account_id/status` | Activate/deactivate user account |
 
 ### 5. Suppliers
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/suppliers` | Register an existing party as a supplier |
-| `POST` | `/api/v1/suppliers/composite` | **One-Shot Onboarding**: Create Party + Profile + Supplier + Address atomically |
-| `GET` | `/api/v1/suppliers` | List suppliers (filters: `supplier_group`, `currency_code`, `search`, pagination) |
-| `GET` | `/api/v1/suppliers/:id` | Get supplier by supplier ID |
-| `GET` | `/api/v1/suppliers/party/:party_id` | Get supplier by party ID |
-| `PUT` | `/api/v1/suppliers/:id` | Update supplier rating, currency, payment terms |
-| `POST` | `/api/v1/suppliers/:id/user-accounts` | Link an auth user to vendor portal |
-| `GET` | `/api/v1/suppliers/:id/user-accounts` | List supplier vendor portal accounts |
-| `PATCH` | `/api/v1/suppliers/user-accounts/:account_id/status` | Activate/deactivate user account |
+| `POST` | `/api/v1/party/suppliers` | Register an existing party as a supplier |
+| `POST` | `/api/v1/party/suppliers/composite` | **One-Shot Onboarding**: Create Party + Profile + Supplier + Address atomically |
+| `GET` | `/api/v1/party/suppliers` | List suppliers (filters: `supplier_group`, `currency_code`, `search`, pagination) |
+| `GET` | `/api/v1/party/suppliers/:id` | Get supplier by supplier ID |
+| `GET` | `/api/v1/party/suppliers/party/:party_id` | Get supplier by party ID |
+| `PUT` | `/api/v1/party/suppliers/:id` | Update supplier rating, currency, payment terms |
+| `POST` | `/api/v1/party/suppliers/:id/user-accounts` | Link an auth user to vendor portal |
+| `GET` | `/api/v1/party/suppliers/:id/user-accounts` | List supplier vendor portal accounts |
+| `PATCH` | `/api/v1/party/suppliers/user-accounts/:account_id/status` | Activate/deactivate user account |
 
 ### 6. Party Addresses
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/parties/:party_id/addresses` | Add an address (Billing, Shipping, Office, Warehouse) |
-| `GET` | `/api/v1/parties/:party_id/addresses` | List addresses for party (filter: `address_type`) |
-| `GET` | `/api/v1/addresses/:address_id` | Get address by ID |
-| `PUT` | `/api/v1/addresses/:address_id` | Update address |
-| `DELETE` | `/api/v1/addresses/:address_id` | Delete address |
+| `POST` | `/api/v1/party/parties/:party_id/addresses` | Add an address (Billing, Shipping, Office, Warehouse) |
+| `GET` | `/api/v1/party/parties/:party_id/addresses` | List addresses for party (filter: `address_type`) |
+| `GET` | `/api/v1/party/addresses/:address_id` | Get address by ID |
+| `PUT` | `/api/v1/party/addresses/:address_id` | Update address |
+| `DELETE` | `/api/v1/party/addresses/:address_id` | Delete address |
 
 ### 7. Party Contacts
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/parties/:party_id/contacts` | Add communication channel (Email, Phone, WhatsApp) |
-| `GET` | `/api/v1/parties/:party_id/contacts` | List communication channels (filter: `contact_type`) |
-| `GET` | `/api/v1/contacts/:contact_id` | Get contact by ID |
-| `PUT` | `/api/v1/contacts/:contact_id` | Update contact |
-| `DELETE` | `/api/v1/contacts/:contact_id` | Delete contact |
+| `POST` | `/api/v1/party/parties/:party_id/contacts` | Add communication channel (Email, Phone, WhatsApp) |
+| `GET` | `/api/v1/party/parties/:party_id/contacts` | List communication channels (filter: `contact_type`) |
+| `GET` | `/api/v1/party/contacts/:contact_id` | Get contact by ID |
+| `PUT` | `/api/v1/party/contacts/:contact_id` | Update contact |
+| `DELETE` | `/api/v1/party/contacts/:contact_id` | Delete contact |
 
 ### 8. Party Contact Persons (Account Managers / Stakeholders)
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/parties/:party_id/contact-persons` | Add contact person / executive POC |
-| `GET` | `/api/v1/parties/:party_id/contact-persons` | List contact persons |
-| `GET` | `/api/v1/contact-persons/:person_id` | Get contact person by ID |
-| `PUT` | `/api/v1/contact-persons/:person_id` | Update contact person |
-| `DELETE` | `/api/v1/contact-persons/:person_id` | Delete contact person |
+| `POST` | `/api/v1/party/parties/:party_id/contact-persons` | Add contact person / executive POC |
+| `GET` | `/api/v1/party/parties/:party_id/contact-persons` | List contact persons |
+| `GET` | `/api/v1/party/contact-persons/:person_id` | Get contact person by ID |
+| `PUT` | `/api/v1/party/contact-persons/:person_id` | Update contact person |
+| `DELETE` | `/api/v1/party/contact-persons/:person_id` | Delete contact person |
 
 ### 9. Party Notes
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/parties/:party_id/notes` | Add CRM interaction note |
-| `GET` | `/api/v1/parties/:party_id/notes` | List chronological CRM notes |
-| `GET` | `/api/v1/notes/:note_id` | Get note by ID |
-| `DELETE` | `/api/v1/notes/:note_id` | Delete note |
+| `POST` | `/api/v1/party/parties/:party_id/notes` | Add CRM interaction note |
+| `GET` | `/api/v1/party/parties/:party_id/notes` | List chronological CRM notes |
+| `GET` | `/api/v1/party/notes/:note_id` | Get note by ID |
+| `DELETE` | `/api/v1/party/notes/:note_id` | Delete note |
+
+### ⚠️ Breaking Change Notice & Migration Guide
+All Party business endpoints previously located at `/api/v1/...` have moved under `/api/v1/party/...`.
+- **Direct service clients**: Update request paths from `/api/v1/<resource>` to `/api/v1/party/<resource>` (e.g., `http://localhost:8083/api/v1/party/customers`).
+- **Gateway clients**: Kong routes `http://localhost:8000/api/v1/party/...` directly to `http://party-service:8083/api/v1/party/...` with `strip_path: false`.
+- **Operational probes**: `/health`, `/ready`, and `/metrics` remain at the root of the service (`http://localhost:8083/health`, `http://localhost:8083/ready`, `http://localhost:8083/metrics`).
 
 ---
 
@@ -251,8 +275,8 @@ make docker-monitoring
 
 A complete Postman collection with 50 automated tests and an environment file is included in the [`postman/`](file:///home/yadu/project/Grp/crm_party_servic/postman) directory:
 
-* [`postman/CRM_Party_Service.postman_collection.json`](file:///home/yadu/project/Grp/crm_party_servic/postman/CRM_Party_Service.postman_collection.json): Full collection with test assertions, pre-configured payloads, and automatic variable chaining.
-* [`postman/CRM_Party_Service.postman_environment.json`](file:///home/yadu/project/Grp/crm_party_servic/postman/CRM_Party_Service.postman_environment.json): Local environment configuration (`baseUrl`: `http://localhost:8080`).
+* [`postman/CRM_Party_Service.postman_collection.json`](file:///home/yadu/project/Grp/crm_party_servic/postman/CRM_Party_Service.postman_collection.json): Full collection updated to `/api/v1/party/...` with test assertions, pre-configured payloads, and automatic variable chaining.
+* [`postman/CRM_Party_Service.postman_environment.json`](file:///home/yadu/project/Grp/crm_party_servic/postman/CRM_Party_Service.postman_environment.json): Local environment configuration (`baseUrl`: `http://localhost:8083` for Docker container access; switch to `http://localhost:8080` when running Go directly on host).
 
 ### Quick Start with Postman:
 1. Open **Postman** and click **Import**.

@@ -938,7 +938,7 @@ func setupTestApp() (*fiber.App, *inMemoryStore) {
 
 	app := fiber.New()
 
-	api.RegisterRoutes(app, api.Handlers{
+	api.RegisterRoutes(app, nil, api.Handlers{
 		Party:        partyHandler,
 		Organization: organizationHandler,
 		Individual:   individualHandler,

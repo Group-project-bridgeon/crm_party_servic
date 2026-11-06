@@ -17,7 +17,7 @@ func TestCustomerEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"ORGANIZATION","display_name":"Acme Retailers"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil || resp.StatusCode != http.StatusCreated {
@@ -32,7 +32,7 @@ func TestCustomerEndpoints(t *testing.T) {
 			"party_id": "` + party.ID + `",
 			"customer_code": "   "
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/customers", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/customers", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -50,7 +50,7 @@ func TestCustomerEndpoints(t *testing.T) {
 			"customer_code": "CUST-001",
 			"credit_status": "SUPER_ACTIVE"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/customers", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/customers", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -72,7 +72,7 @@ func TestCustomerEndpoints(t *testing.T) {
 			"payment_terms_days": 30,
 			"credit_status": "ACTIVE"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/customers", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/customers", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -99,7 +99,7 @@ func TestCustomerEndpoints(t *testing.T) {
 			"party_id": "` + party.ID + `",
 			"customer_code": "CUST-001"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/customers", bytes.NewReader(dupBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/customers", bytes.NewReader(dupBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -112,7 +112,7 @@ func TestCustomerEndpoints(t *testing.T) {
 
 	// 6. Get Customer by ID - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/customers/"+customer.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/customers/"+customer.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -130,7 +130,7 @@ func TestCustomerEndpoints(t *testing.T) {
 
 	// 7. Get Customer by Party ID - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/customers/party/"+party.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/customers/party/"+party.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -148,7 +148,7 @@ func TestCustomerEndpoints(t *testing.T) {
 
 	// 8. List Customers - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/customers?limit=10&offset=0", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/customers?limit=10&offset=0", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -172,7 +172,7 @@ func TestCustomerEndpoints(t *testing.T) {
 			"payment_terms_days": 45,
 			"credit_status": "ACTIVE"
 		}`)
-		req := httptest.NewRequest(http.MethodPut, "/api/v1/customers/"+customer.ID, bytes.NewReader(updateBody))
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/party/customers/"+customer.ID, bytes.NewReader(updateBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -196,7 +196,7 @@ func TestCustomerEndpoints(t *testing.T) {
 	var account dto.CustomerUserAccountResponse
 	{
 		accBody := []byte(`{"user_id": "99999999-9999-9999-9999-999999999999"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/customers/"+customer.ID+"/user-accounts", bytes.NewReader(accBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/customers/"+customer.ID+"/user-accounts", bytes.NewReader(accBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -213,7 +213,7 @@ func TestCustomerEndpoints(t *testing.T) {
 
 	// 11. List Customer User Accounts
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/customers/"+customer.ID+"/user-accounts", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/customers/"+customer.ID+"/user-accounts", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -232,7 +232,7 @@ func TestCustomerEndpoints(t *testing.T) {
 	// 12. Update User Account Status
 	{
 		statusBody := []byte(`{"is_active": false}`)
-		req := httptest.NewRequest(http.MethodPatch, "/api/v1/customers/user-accounts/"+account.ID+"/status", bytes.NewReader(statusBody))
+		req := httptest.NewRequest(http.MethodPatch, "/api/v1/party/customers/user-accounts/"+account.ID+"/status", bytes.NewReader(statusBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {

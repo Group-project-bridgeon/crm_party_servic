@@ -19,20 +19,23 @@ type Handlers struct {
 }
 
 // RegisterRoutes registers all categorized API routes on the Fiber application.
-func RegisterRoutes(app *fiber.App, h Handlers) {
-	// 1. Health & system status routes
-	registerHealthRoutes(app)
+func RegisterRoutes(app *fiber.App, db DBPinger, h Handlers) {
+	// 1. Health & system status routes (operational endpoints remain un-prefixed)
+	registerHealthRoutes(app, db)
 
 	// 2. Base API v1 group
 	v1 := app.Group("/api/v1")
 
-	// 3. Categorized domain routes
-	registerPartyRoutes(v1, h.Party, h.Composite)
-	registerOrganizationRoutes(v1, h.Organization)
-	registerIndividualRoutes(v1, h.Individual)
-	registerCustomerRoutes(v1, h.Customer, h.Composite)
-	registerSupplierRoutes(v1, h.Supplier, h.Composite)
-	registerAddressRoutes(v1, h.Address)
-	registerContactRoutes(v1, h.Contact)
-	registerNoteRoutes(v1, h.Note)
+	// 3. Unified Party business routes group
+	partyGroup := v1.Group("/party")
+
+	// 4. Categorized domain routes under /api/v1/party
+	registerPartyRoutes(partyGroup, h.Party, h.Composite)
+	registerOrganizationRoutes(partyGroup, h.Organization)
+	registerIndividualRoutes(partyGroup, h.Individual)
+	registerCustomerRoutes(partyGroup, h.Customer, h.Composite)
+	registerSupplierRoutes(partyGroup, h.Supplier, h.Composite)
+	registerAddressRoutes(partyGroup, h.Address)
+	registerContactRoutes(partyGroup, h.Contact)
+	registerNoteRoutes(partyGroup, h.Note)
 }

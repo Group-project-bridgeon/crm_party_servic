@@ -7,7 +7,7 @@ scrape_configs:
     metrics_path: "/metrics"
     scrape_interval: 5s
     static_configs:
-      - targets: ["party-service:8080"]
+      - targets: ["party-service:8083"]
         labels:
           service: "crm_party_service"
           environment: "production"
