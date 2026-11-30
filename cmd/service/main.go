@@ -17,6 +17,7 @@ import (
 	httpHandler "github.com/group-project/crm_party_service/internal/handler/http"
 	"github.com/group-project/crm_party_service/internal/logger"
 	"github.com/group-project/crm_party_service/internal/repository"
+	"github.com/group-project/crm_party_service/internal/security"
 	"github.com/group-project/crm_party_service/internal/service"
 )
 
@@ -118,6 +119,23 @@ func main() {
 	)
 	compositeHandler := httpHandler.NewCompositeHandler(compositeService)
 
+	// Load RS256 JWT Public Key Verifier (Fail fast if missing or invalid)
+	verifier, err := security.Load(cfg.JWTPublicKeyPath, cfg.JWTIssuer, cfg.JWTAudience)
+	if err != nil {
+		slog.Error("failed to load JWT verifier from public key; halting startup",
+			"path", cfg.JWTPublicKeyPath,
+			"issuer", cfg.JWTIssuer,
+			"audience", cfg.JWTAudience,
+			"error", err,
+		)
+		os.Exit(1)
+	}
+	slog.Info("loaded JWT public key verifier successfully",
+		"path", cfg.JWTPublicKeyPath,
+		"issuer", cfg.JWTIssuer,
+		"audience", cfg.JWTAudience,
+	)
+
 	app := fiber.New(fiber.Config{
 		AppName:      "CRM Party Service",
 		ReadTimeout:  15 * time.Second,
@@ -139,7 +157,7 @@ func main() {
 		Contact:      contactHandler,
 		Note:         noteHandler,
 		Composite:    compositeHandler,
-	})
+	}, verifier)
 
 	// Channel to catch server startup / runtime errors
 	serverErrors := make(chan error, 1)

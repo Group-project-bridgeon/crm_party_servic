@@ -1,17 +1,29 @@
 package api_test
 
 import (
+	"crypto/rand"
+	"crypto/rsa"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/group-project/crm_party_service/internal/api"
 	httpHandler "github.com/group-project/crm_party_service/internal/handler/http"
+	"github.com/group-project/crm_party_service/internal/security"
 )
 
 func TestRegisterRoutes_AllCategoriesMountedUnderPartyPrefix(t *testing.T) {
 	app := fiber.New()
 
 	api.SetupMiddlewares(app)
+
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatalf("failed to generate test rsa key: %v", err)
+	}
+	verifier, err := security.NewVerifier(&key.PublicKey, "erp-auth", "erp-api")
+	if err != nil {
+		t.Fatalf("failed to create test verifier: %v", err)
+	}
 
 	// Register with empty/nil handlers to verify router path registration
 	api.RegisterRoutes(app, nil, api.Handlers{
@@ -24,7 +36,7 @@ func TestRegisterRoutes_AllCategoriesMountedUnderPartyPrefix(t *testing.T) {
 		Contact:      httpHandler.NewContactHandler(nil),
 		Note:         httpHandler.NewNoteHandler(nil),
 		Composite:    httpHandler.NewCompositeHandler(nil),
-	})
+	}, verifier)
 
 	// Expected operational endpoints (must NOT have /api/v1/party prefix)
 	expectedOperationalPaths := []string{
