@@ -3,8 +3,7 @@
 # ==========================================
 # 1. Build Stage
 # ==========================================
-ARG GO_VERSION=alpine
-FROM golang:${GO_VERSION} AS builder
+FROM golang:1.27.3-alpine AS builder
 
 WORKDIR /app
 
@@ -42,12 +41,14 @@ COPY --from=builder /bin/party-service /bin/party-service
 # Run as non-root user
 USER appuser:appgroup
 
-# Expose HTTP port
-EXPOSE 8080
+ENV PORT=8083
+
+EXPOSE 8083
 
 # Health check
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+    CMD wget --no-verbose --tries=1 --spider \
+    "http://127.0.0.1:${PORT:-8083}/health" || exit 1
 
 # Run the compiled binary
 ENTRYPOINT ["/bin/party-service"]

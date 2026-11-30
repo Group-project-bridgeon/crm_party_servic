@@ -8,11 +8,14 @@ import (
 )
 
 type Config struct {
-	Port            string
-	DatabaseURL     string
-	Environment     string
-	LogLevel        string
-	ShutdownTimeout time.Duration
+	Port             string
+	DatabaseURL      string
+	Environment      string
+	LogLevel         string
+	ShutdownTimeout  time.Duration
+	JWTPublicKeyPath string
+	JWTIssuer        string
+	JWTAudience      string
 }
 
 func Load() *Config {
@@ -35,12 +38,19 @@ func Load() *Config {
 		timeoutSec = 10
 	}
 
+	jwtPublicKeyPath := getEnv("JWT_PUBLIC_KEY_PATH", "/run/secrets/auth-jwt-public.pem")
+	jwtIssuer := getEnv("JWT_ISSUER", "erp-auth")
+	jwtAudience := getEnv("JWT_AUDIENCE", "erp-api")
+
 	return &Config{
-		Port:            port,
-		DatabaseURL:     databaseURL,
-		Environment:     environment,
-		LogLevel:        logLevel,
-		ShutdownTimeout: time.Duration(timeoutSec) * time.Second,
+		Port:             port,
+		DatabaseURL:      databaseURL,
+		Environment:      environment,
+		LogLevel:         logLevel,
+		ShutdownTimeout:  time.Duration(timeoutSec) * time.Second,
+		JWTPublicKeyPath: jwtPublicKeyPath,
+		JWTIssuer:        jwtIssuer,
+		JWTAudience:      jwtAudience,
 	}
 }
 

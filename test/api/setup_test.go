@@ -2,6 +2,12 @@ package api_test
 
 import (
 	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
 	"strings"
 	"sync"
 	"time"
@@ -15,6 +21,7 @@ import (
 	"github.com/group-project/crm_party_service/internal/api"
 	"github.com/group-project/crm_party_service/internal/db"
 	httpHandler "github.com/group-project/crm_party_service/internal/handler/http"
+	"github.com/group-project/crm_party_service/internal/security"
 	"github.com/group-project/crm_party_service/internal/service"
 )
 
@@ -887,6 +894,66 @@ func (m *memTxManager) ExecTx(ctx context.Context, fn func(queries *db.Queries) 
 	return fn(q)
 }
 
+var (
+	testRSAKey      *rsa.PrivateKey
+	testJWTVerifier *security.Verifier
+	testMasterToken string
+)
+
+func init() {
+	var err error
+	testRSAKey, err = rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		panic(err)
+	}
+	testJWTVerifier, err = security.NewVerifier(&testRSAKey.PublicKey, "erp-auth", "erp-api")
+	if err != nil {
+		panic(err)
+	}
+
+	testMasterToken = generateRS256Token(testRSAKey, map[string]any{
+		"user_id":       "00000000-0000-0000-0000-000000000001",
+		"email":         "admin@erp.local",
+		"token_version": int32(0),
+		"permissions": []string{
+			"party.parties:create", "party.parties:read", "party.parties:update", "party.parties:delete",
+			"party.organizations:create", "party.organizations:read", "party.organizations:update",
+			"party.individuals:create", "party.individuals:read", "party.individuals:update",
+			"party.customers:create", "party.customers:read", "party.customers:update",
+			"party.suppliers:create", "party.suppliers:read", "party.suppliers:update",
+			"party.addresses:create", "party.addresses:read", "party.addresses:update", "party.addresses:delete",
+			"party.contacts:create", "party.contacts:read", "party.contacts:update", "party.contacts:delete",
+			"party.contact-persons:create", "party.contact-persons:read", "party.contact-persons:update", "party.contact-persons:delete",
+			"party.notes:create", "party.notes:read", "party.notes:delete",
+		},
+		"iss": "erp-auth",
+		"sub": "00000000-0000-0000-0000-000000000001",
+		"aud": []string{"erp-api"},
+		"iat": time.Now().UTC().Unix(),
+		"nbf": time.Now().UTC().Unix(),
+		"exp": time.Now().UTC().Add(10 * time.Minute).Unix(),
+	})
+}
+
+func generateRS256Token(priv *rsa.PrivateKey, payload map[string]any) string {
+	header := map[string]any{"alg": "RS256", "typ": "JWT"}
+	hBytes, _ := json.Marshal(header)
+	pBytes, _ := json.Marshal(payload)
+	hB64 := base64.RawURLEncoding.EncodeToString(hBytes)
+	pB64 := base64.RawURLEncoding.EncodeToString(pBytes)
+	signingInput := hB64 + "." + pB64
+
+	hasher := sha256.New()
+	hasher.Write([]byte(signingInput))
+	digest := hasher.Sum(nil)
+
+	sig, err := rsa.SignPKCS1v15(rand.Reader, priv, crypto.SHA256, digest)
+	if err != nil {
+		panic(err)
+	}
+	return signingInput + "." + base64.RawURLEncoding.EncodeToString(sig)
+}
+
 func setupTestApp() (*fiber.App, *inMemoryStore) {
 	store := newInMemoryStore()
 
@@ -938,7 +1005,16 @@ func setupTestApp() (*fiber.App, *inMemoryStore) {
 
 	app := fiber.New()
 
-	api.RegisterRoutes(app, api.Handlers{
+	// In existing test/api test cases that don't supply an Authorization header,
+	// automatically provide the testMasterToken unless X-No-Auto-Auth is explicitly requested.
+	app.Use(func(c *fiber.Ctx) error {
+		if c.Get("Authorization") == "" && c.Get("X-No-Auto-Auth") == "" {
+			c.Request().Header.Set("Authorization", "Bearer "+testMasterToken)
+		}
+		return c.Next()
+	})
+
+	api.RegisterRoutes(app, nil, api.Handlers{
 		Party:        partyHandler,
 		Organization: organizationHandler,
 		Individual:   individualHandler,
@@ -948,7 +1024,7 @@ func setupTestApp() (*fiber.App, *inMemoryStore) {
 		Contact:      contactHandler,
 		Note:         noteHandler,
 		Composite:    compositeHandler,
-	})
+	}, testJWTVerifier)
 
 	return app, store
 }

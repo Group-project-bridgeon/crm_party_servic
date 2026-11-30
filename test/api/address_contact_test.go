@@ -17,7 +17,7 @@ func TestAddressEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"ORGANIZATION","display_name":"Acme HQ"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, _ := app.Test(req)
 		_ = json.NewDecoder(resp.Body).Decode(&party)
@@ -31,7 +31,7 @@ func TestAddressEndpoints(t *testing.T) {
 			"city": "Springfield",
 			"country_code": "US"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/addresses", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/addresses", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -54,7 +54,7 @@ func TestAddressEndpoints(t *testing.T) {
 			"country_code": "US",
 			"is_primary": true
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/addresses", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/addresses", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -74,7 +74,7 @@ func TestAddressEndpoints(t *testing.T) {
 
 	// 3. Get Address by ID - Success
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/addresses/"+address.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/addresses/"+address.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -86,7 +86,7 @@ func TestAddressEndpoints(t *testing.T) {
 
 	// 4. List Addresses by Party ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/parties/"+party.ID+"/addresses", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/parties/"+party.ID+"/addresses", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -111,7 +111,7 @@ func TestAddressEndpoints(t *testing.T) {
 			"is_primary": true,
 			"is_active": true
 		}`)
-		req := httptest.NewRequest(http.MethodPut, "/api/v1/addresses/"+address.ID, bytes.NewReader(updateBody))
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/party/addresses/"+address.ID, bytes.NewReader(updateBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -129,7 +129,7 @@ func TestAddressEndpoints(t *testing.T) {
 
 	// 6. Delete Address
 	{
-		req := httptest.NewRequest(http.MethodDelete, "/api/v1/addresses/"+address.ID, nil)
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/party/addresses/"+address.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -147,7 +147,7 @@ func TestContactEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"INDIVIDUAL","display_name":"Alice Smith"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, _ := app.Test(req)
 		_ = json.NewDecoder(resp.Body).Decode(&party)
@@ -159,7 +159,7 @@ func TestContactEndpoints(t *testing.T) {
 			"contact_type": "TELEPATHY",
 			"contact_value": "alice"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/contacts", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/contacts", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -179,7 +179,7 @@ func TestContactEndpoints(t *testing.T) {
 			"label": "Work",
 			"is_primary": true
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/contacts", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/contacts", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -196,7 +196,7 @@ func TestContactEndpoints(t *testing.T) {
 
 	// 3. Get Contact by ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/contacts/"+contact.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/contacts/"+contact.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -208,7 +208,7 @@ func TestContactEndpoints(t *testing.T) {
 
 	// 4. List Contacts by Party ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/parties/"+party.ID+"/contacts", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/parties/"+party.ID+"/contacts", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -231,7 +231,7 @@ func TestContactEndpoints(t *testing.T) {
 			"is_primary": true,
 			"is_active": true
 		}`)
-		req := httptest.NewRequest(http.MethodPut, "/api/v1/contacts/"+contact.ID, bytes.NewReader(updateBody))
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/party/contacts/"+contact.ID, bytes.NewReader(updateBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -249,7 +249,7 @@ func TestContactEndpoints(t *testing.T) {
 
 	// 6. Delete Contact
 	{
-		req := httptest.NewRequest(http.MethodDelete, "/api/v1/contacts/"+contact.ID, nil)
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/party/contacts/"+contact.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -267,7 +267,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"ORGANIZATION","display_name":"Omni Consumer Products"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, _ := app.Test(req)
 		_ = json.NewDecoder(resp.Body).Decode(&party)
@@ -276,7 +276,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 	// 1. Create Contact Person - Validation failure (missing first_name)
 	{
 		invalidBody := []byte(`{"first_name": "  "}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/contact-persons", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/contact-persons", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -298,7 +298,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 			"email": "bmorton@ocp.com",
 			"is_primary": true
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/contact-persons", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/contact-persons", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -315,7 +315,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 
 	// 3. Get Contact Person by ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/contact-persons/"+person.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/contact-persons/"+person.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -327,7 +327,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 
 	// 4. List Contact Persons by Party ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/parties/"+party.ID+"/contact-persons", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/parties/"+party.ID+"/contact-persons", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -351,7 +351,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 			"is_primary": true,
 			"is_active": true
 		}`)
-		req := httptest.NewRequest(http.MethodPut, "/api/v1/contact-persons/"+person.ID, bytes.NewReader(updateBody))
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/party/contact-persons/"+person.ID, bytes.NewReader(updateBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -369,7 +369,7 @@ func TestContactPersonEndpoints(t *testing.T) {
 
 	// 6. Delete Contact Person
 	{
-		req := httptest.NewRequest(http.MethodDelete, "/api/v1/contact-persons/"+person.ID, nil)
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/party/contact-persons/"+person.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -387,7 +387,7 @@ func TestNoteEndpoints(t *testing.T) {
 	var party dto.PartyResponse
 	{
 		partyBody := []byte(`{"party_type":"INDIVIDUAL","display_name":"Peter Parker"}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties", bytes.NewReader(partyBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties", bytes.NewReader(partyBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, _ := app.Test(req)
 		_ = json.NewDecoder(resp.Body).Decode(&party)
@@ -396,7 +396,7 @@ func TestNoteEndpoints(t *testing.T) {
 	// 1. Create Note - Validation failure (empty content)
 	{
 		invalidBody := []byte(`{"content": "   "}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/notes", bytes.NewReader(invalidBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/notes", bytes.NewReader(invalidBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -415,7 +415,7 @@ func TestNoteEndpoints(t *testing.T) {
 			"content": "Requested portfolio brochure by email.",
 			"created_by": "00000000-0000-0000-0000-000000000001"
 		}`)
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/parties/"+party.ID+"/notes", bytes.NewReader(validBody))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/party/parties/"+party.ID+"/notes", bytes.NewReader(validBody))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -432,7 +432,7 @@ func TestNoteEndpoints(t *testing.T) {
 
 	// 3. Get Note by ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/notes/"+note.ID, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/notes/"+note.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -444,7 +444,7 @@ func TestNoteEndpoints(t *testing.T) {
 
 	// 4. List Notes by Party ID
 	{
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/parties/"+party.ID+"/notes", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/party/parties/"+party.ID+"/notes", nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -461,7 +461,7 @@ func TestNoteEndpoints(t *testing.T) {
 
 	// 5. Delete Note
 	{
-		req := httptest.NewRequest(http.MethodDelete, "/api/v1/notes/"+note.ID, nil)
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/party/notes/"+note.ID, nil)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
